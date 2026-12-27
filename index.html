@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Our Love Universe 💖</title>
+
+  <!-- ตั้งค่าสำหรับเพิ่มขึ้นหน้าจอโฮม (iOS & Android) -->
+  <meta name="theme-color" content="#12020a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Love You 💖" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #0a0106;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans Thai", "Segoe UI", sans-serif;
+      color: #ffedf5;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 42%, #290617 0%, #13020b 48%, #060004 100%);
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ม่านเปิดเรื่อง */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      cursor: pointer;
+      background: radial-gradient(circle at 50% 46%, rgba(255, 70, 140, 0.14), rgba(10, 1, 6, 0.85) 70%);
+      transition: opacity 1.2s ease, visibility 1.2s ease;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .intro-overlay.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-heart-orb {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 26px;
+      animation: orbBeat 1.4s ease-in-out infinite;
+    }
+
+    .intro-heart-orb::before {
+      content: "";
+      position: absolute;
+      inset: -26px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 95, 160, 0.55) 0%, rgba(255, 180, 130, 0.18) 45%, transparent 72%);
+    }
+
+    .intro-heart-orb svg {
+      width: 36px;
+      height: 36px;
+      filter: drop-shadow(0 0 14px rgba(255, 110, 175, 0.95));
+    }
+
+    @keyframes orbBeat {
+      0%, 100% { transform: scale(1); }
+      18% { transform: scale(1.22); }
+      32% { transform: scale(1.06); }
+      46% { transform: scale(1.16); }
+    }
+
+    .intro-to {
+      font-size: clamp(1.2rem, 4.4vw, 1.6rem);
+      font-weight: 600;
+      background: linear-gradient(135deg, #fff0f6, #ff9ed0, #ffd4b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 14px rgba(255, 100, 170, 0.45));
+      margin-bottom: 10px;
+    }
+
+    .intro-hint {
+      font-size: 0.92rem;
+      color: rgba(255, 218, 236, 0.78);
+      letter-spacing: 0.03em;
+      animation: fadeBlink 2.3s ease-in-out infinite;
+    }
+
+    @keyframes fadeBlink {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+
+    /* ข้อความเล่าเรื่อง */
+    .story-box {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      width: min(90vw, 560px);
+      text-align: center;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .story-line {
+      font-size: clamp(1rem, 3.4vw, 1.32rem);
+      font-weight: 600;
+      line-height: 1.65;
+      color: #fff0f7;
+      text-shadow:
+        0 0 18px rgba(255, 95, 165, 0.8),
+        0 0 36px rgba(255, 175, 130, 0.35),
+        0 2px 10px rgba(0, 0, 0, 0.85);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 1.1s ease, transform 1.1s ease;
+    }
+
+    .story-line.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .story-sub {
+      margin-top: 6px;
+      font-size: clamp(0.82rem, 2.5vw, 0.96rem);
+      color: rgba(255, 214, 198, 0.86);
+      text-shadow: 0 0 12px rgba(255, 110, 170, 0.45);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 1.2s ease 0.25s, transform 1.2s ease 0.25s;
+    }
+
+    .story-sub.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* แถบปุ่มควบคุมด้านล่าง */
+    .controls {
+      position: fixed;
+      left: 50%;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 6px;
+      z-index: 25;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+      max-width: 96vw;
+      overflow-x: auto;
+      padding: 4px;
+      scrollbar-width: none;
+    }
+    .controls::-webkit-scrollbar { display: none; }
+
+    .controls.active {
+      opacity: 0.72;
+      pointer-events: auto;
+    }
+
+    .controls.active:hover,
+    .controls.active:focus-within {
+      opacity: 1;
+    }
+
+    .btn {
+      background: rgba(38, 8, 24, 0.68);
+      border: 1px solid rgba(255, 150, 200, 0.32);
+      color: #ffe6f2;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn:hover {
+      background: rgba(255, 85, 155, 0.28);
+      border-color: rgba(255, 185, 220, 0.65);
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    /* หน้าต่างแก้ข้อความ & โหลดไอคอน */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 1, 6, 0.8);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: min(92vw, 400px);
+      background: #1b0612;
+      border: 1px solid rgba(255, 140, 195, 0.36);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.88), 0 0 40px rgba(255, 70, 145, 0.22);
+    }
+
+    .modal h3 {
+      font-size: 16px;
+      color: #ffb8dc;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: rgba(255, 215, 236, 0.76);
+      margin-bottom: 5px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 145, 200, 0.28);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: #ff69b4;
+    }
+
+    .icon-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 145, 200, 0.2);
+      margin-top: 10px;
+    }
+
+    .icon-preview-box img {
+      width: 48px;
+      height: 48px;
+      border-radius: 11px;
+      flex-shrink: 0;
+    }
+
+    .icon-preview-info {
+      font-size: 11.5px;
+      color: rgba(255, 215, 236, 0.8);
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #e02878, #ff70a8);
+      border-color: transparent;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(20px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(34, 8, 22, 0.94);
+      border: 1px solid rgba(255, 140, 195, 0.45);
+      color: #ffe6f2;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <div class="intro-overlay" id="introOverlay">
+    <div class="intro-heart-orb">
+      <svg viewBox="0 0 32 32" fill="url(#heartGrad)">
+        <defs>
+          <linearGradient id="heartGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff0f7" />
+            <stop offset="45%" stop-color="#ff7eb9" />
+            <stop offset="100%" stop-color="#e02472" />
+          </linearGradient>
+        </defs>
+        <path d="M16 28.5C16 28.5 3.5 20.4 3.5 11.4C3.5 7.2 6.8 4 10.8 4C13.3 4 15.1 5.3 16 7C16.9 5.3 18.7 4 21.2 4C25.2 4 28.5 7.2 28.5 11.4C28.5 20.4 16 28.5 16 28.5Z" />
+      </svg>
+    </div>
+    <div class="intro-to" id="introTo">ถึงคนพิเศษของเค้า 💖</div>
+    <div class="intro-hint">แตะเบาๆ เพื่อเปิดจักรวาลแห่งรัก (เปิดเสียงด้วยนะ)</div>
+  </div>
+
+  <div class="story-box">
+    <div class="story-line" id="storyLine"></div>
+    <div class="story-sub" id="storySub"></div>
+  </div>
+
+  <div class="controls" id="controls">
+    <button class="btn" id="fireworkBtn">🎆 พลุหัวใจ</button>
+    <button class="btn" id="morphBtn">💞 ทรง: หัวใจ</button>
+    <button class="btn" id="soundBtn">🔊 เสียง</button>
+    <button class="btn" id="customBtn">💌 ข้อความ</button>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h3>ปรับแต่งข้อความ & ไอคอนหน้าจอโฮม</h3>
+      <div class="field">
+        <label>ชื่อแฟน / คำเรียก</label>
+        <input type="text" id="inputTo" maxlength="40" placeholder="เช่น ที่รัก" />
+      </div>
+      <div class="field">
+        <label>ประโยคบอกรักปิดท้าย</label>
+        <input type="text" id="inputMsg" maxlength="90" placeholder="เช่น อยู่เป็นความสุขของเค้าไปนานๆ นะ" />
+      </div>
+
+      <div class="icon-preview-box">
+        <img id="iconPreviewImg" alt="App Icon" />
+        <div class="icon-preview-info">
+          ไอคอนสำหรับเพิ่มลงหน้าจอโฮม (iOS / Android)<br/>
+          <button class="btn" id="downloadIconBtn" style="margin-top:6px; padding:4px 10px;">⬇️ โหลดไฟล์ apple-touch-icon.png</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn" id="closeModalBtn">ปิด</button>
+        <button class="btn" id="copyLinkBtn">คัดลอกลิงก์</button>
+        <button class="btn btn-primary" id="applyBtn">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">คัดลอกลิงก์เรียบร้อย!</div>
+
+  <script>
+    (() => {
+      // ==========================================
+      // 0. สร้างไอคอนโทน Crimson & Rose-Gold (หน้าจอโฮม)
+      // ==========================================
+      function drawAppIcon(size) {
+        const ic = document.createElement("canvas");
+        ic.width = size;
+        ic.height = size;
+        const c = ic.getContext("2d");
+
+        const bgGrad = c.createRadialGradient(size * 0.5, size * 0.44, size * 0.05, size * 0.5, size * 0.5, size * 0.8);
+        bgGrad.addColorStop(0, "#3b0922");
+        bgGrad.addColorStop(0.55, "#19030f");
+        bgGrad.addColorStop(1, "#080105");
+        c.fillStyle = bgGrad;
+        c.fillRect(0, 0, size, size);
+
+        const aura = c.createRadialGradient(size * 0.5, size * 0.5, size * 0.02, size * 0.5, size * 0.5, size * 0.46);
+        aura.addColorStop(0, "rgba(255, 85, 155, 0.65)");
+        aura.addColorStop(0.5, "rgba(255, 185, 140, 0.22)");
+        aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+        c.fillStyle = aura;
+        c.fillRect(0, 0, size, size);
+
+        // ดวงดาวสีทองชมพู
+        const starSeeds = [
+          [0.18, 0.22, 0.015], [0.82, 0.20, 0.018], [0.15, 0.76, 0.013],
+          [0.85, 0.78, 0.015], [0.28, 0.14, 0.011], [0.72, 0.86, 0.012],
+          [0.12, 0.48, 0.011], [0.88, 0.45, 0.013]
+        ];
+        starSeeds.forEach(([sx, sy, sr], idx) => {
+          c.fillStyle = idx % 2 === 0 ? "rgba(255, 224, 195, 0.92)" : "rgba(255, 175, 215, 0.8)";
+          c.beginPath();
+          c.arc(size * sx, size * sy, size * sr, 0, Math.PI * 2);
+          c.fill();
+        });
+
+        // วงแหวนโรสโกลด์
+        c.save();
+        c.translate(size * 0.5, size * 0.52);
+        c.rotate(-0.34);
+        c.strokeStyle = "rgba(255, 212, 180, 0.68)";
+        c.lineWidth = Math.max(1.8, size * 0.015);
+        c.beginPath();
+        c.ellipse(0, 0, size * 0.37, size * 0.13, 0, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+
+        // หัวใจเรืองแสง
+        c.save();
+        c.translate(size * 0.5, size * 0.55);
+        const hs = size * 0.49;
+        c.beginPath();
+        c.moveTo(0, hs * 0.34);
+        c.bezierCurveTo(-hs * 0.08, hs * 0.24, -hs * 0.52, hs * 0.02, -hs * 0.52, -hs * 0.24);
+        c.bezierCurveTo(-hs * 0.52, -hs * 0.44, -hs * 0.32, -hs * 0.54, -hs * 0.16, -hs * 0.50);
+        c.bezierCurveTo(-hs * 0.06, -hs * 0.47, 0, -hs * 0.38, 0, -hs * 0.33);
+        c.bezierCurveTo(0, -hs * 0.38, hs * 0.06, -hs * 0.47, hs * 0.16, -hs * 0.50);
+        c.bezierCurveTo(hs * 0.32, -hs * 0.54, hs * 0.52, -hs * 0.44, hs * 0.52, -hs * 0.24);
+        c.bezierCurveTo(hs * 0.52, hs * 0.02, hs * 0.08, hs * 0.24, 0, hs * 0.34);
+        c.closePath();
+
+        c.shadowColor = "rgba(255, 70, 145, 0.95)";
+        c.shadowBlur = size * 0.13;
+
+        const heartGrad = c.createLinearGradient(-hs * 0.4, -hs * 0.45, hs * 0.4, hs * 0.35);
+        heartGrad.addColorStop(0, "#fff2f8");
+        heartGrad.addColorStop(0.32, "#ff7eb8");
+        heartGrad.addColorStop(0.72, "#ff2e84");
+        heartGrad.addColorStop(1, "#c4125a");
+        c.fillStyle = heartGrad;
+        c.fill();
+        c.restore();
+
+        // ประกายดาว 4 แฉก
+        c.save();
+        c.translate(size * 0.72, size * 0.27);
+        const sp = size * 0.07;
+        c.fillStyle = "#fff8f0";
+        c.shadowColor = "#ffdcb8";
+        c.shadowBlur = size * 0.05;
+        c.beginPath();
+        c.moveTo(0, -sp);
+        c.quadraticCurveTo(0, 0, sp, 0);
+        c.quadraticCurveTo(0, 0, 0, sp);
+        c.quadraticCurveTo(0, 0, -sp, 0);
+        c.quadraticCurveTo(0, 0, 0, -sp);
+        c.fill();
+        c.restore();
+
+        return ic.toDataURL("image/png");
+      }
+
+      const icon180Url = drawAppIcon(180);
+      const icon512Url = drawAppIcon(512);
+
+      function injectIconLink(rel, sizes, href) {
+        const link = document.createElement("link");
+        link.rel = rel;
+        if (sizes) link.sizes = sizes;
+        link.type = "image/png";
+        link.href = href;
+        document.head.appendChild(link);
+        return link;
+      }
+
+      const favLink = injectIconLink("icon", "180x180", icon180Url);
+      const appleLink = injectIconLink("apple-touch-icon", "180x180", icon180Url);
+
+      if (location.protocol.startsWith("http")) {
+        fetch("apple-touch-icon.png", { method: "HEAD" })
+          .then((res) => {
+            if (res.ok) {
+              appleLink.href = "apple-touch-icon.png";
+              favLink.href = "apple-touch-icon.png";
+            }
+          })
+          .catch(() => {});
+      }
+
+      const manifestData = {
+        name: "Our Love Universe 💖",
+        short_name: "Love You 💖",
+        start_url: location.href,
+        display: "standalone",
+        background_color: "#0a0106",
+        theme_color: "#12020a",
+        icons: [
+          { src: icon180Url, sizes: "180x180", type: "image/png" },
+          { src: icon512Url, sizes: "512x512", type: "image/png" }
+        ]
+      };
+      const manifestLink = document.createElement("link");
+      manifestLink.rel = "manifest";
+      manifestLink.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestData));
+      document.head.appendChild(manifestLink);
+
+      document.getElementById("iconPreviewImg").src = icon180Url;
+      document.getElementById("downloadIconBtn").addEventListener("click", () => {
+        const a = document.createElement("a");
+        a.href = icon180Url;
+        a.download = "apple-touch-icon.png";
+        a.click();
+      });
+
+      // ==========================================
+      // 1. ข้อความเริ่มต้น
+      // ==========================================
+      const DEFAULT_TO = "คนพิเศษของเค้า";
+      const DEFAULT_MSG = "รักเธอที่สุดเลยนะ อยู่เป็นความสุขของเค้าไปนานๆ นะ 💖";
+
+      const params = new URLSearchParams(window.location.search);
+      let partnerName = params.get("to") || DEFAULT_TO;
+      let finalMessage = params.get("msg") || DEFAULT_MSG;
+
+      const introOverlay = document.getElementById("introOverlay");
+      const introToEl = document.getElementById("introTo");
+      const storyLineEl = document.getElementById("storyLine");
+      const storySubEl = document.getElementById("storySub");
+      const controlsEl = document.getElementById("controls");
+      const soundBtn = document.getElementById("soundBtn");
+      const morphBtn = document.getElementById("morphBtn");
+      const toastEl = document.getElementById("toast");
+
+      function updateNames() {
+        introToEl.textContent = `ถึง ${partnerName} 💖`;
+        document.title = `ถึง ${partnerName} 💖`;
+      }
+      updateNames();
+
+      // ==========================================
+      // 2. ระบบเสียงดนตรี Cinematic Pad + Music Box
+      // ==========================================
+      let audioCtx = null;
+      let masterGain = null;
+      let soundEnabled = true;
+      let melodyTimer = null;
+      let melodyStep = 0;
+
+      // คอร์ดอบอุ่นสุดโรแมนติก (Cmaj9 -> Am9 -> Fmaj7 -> G6)
+      const CHORDS = [
+        [261.63, 329.63, 392.00, 493.88, 587.33], // Cmaj9
+        [220.00, 261.63, 329.63, 392.00, 493.88], // Am9
+        [174.61, 261.63, 329.63, 440.00, 523.25], // Fmaj7
+        [196.00, 293.66, 329.63, 392.00, 493.88]  // G6
+      ];
+      const ARPEGGIO = [0, 2, 3, 4, 2, 4, 3, 1];
+
+      function initAudio() {
+        if (audioCtx) {
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          return;
+        }
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        audioCtx = new AudioContext();
+
+        const compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.value = -16;
+        compressor.ratio.value = 4;
+        compressor.connect(audioCtx.destination);
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = soundEnabled ? 0.6 : 0;
+        masterGain.connect(compressor);
+
+        const delay = audioCtx.createDelay();
+        delay.delayTime.value = 0.44;
+        const feedback = audioCtx.createGain();
+        feedback.gain.value = 0.42;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 1650;
+
+        delay.connect(filter);
+        filter.connect(feedback);
+        feedback.connect(delay);
+        filter.connect(masterGain);
+
+        window._audioOut = { dry: masterGain, wet: delay };
+      }
+
+      function playChime(freq, vol = 0.12, duration = 2.9) {
+        if (!audioCtx || !soundEnabled) return;
+        const now = audioCtx.currentTime;
+
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.type = "triangle";
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        const g2 = audioCtx.createGain();
+        g2.gain.value = 0.11;
+        osc2.connect(g2);
+        g2.connect(gain);
+        osc1.connect(gain);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        gain.connect(window._audioOut.dry);
+        gain.connect(window._audioOut.wet);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + duration + 0.1);
+        osc2.stop(now + duration + 0.1);
+      }
+
+      // เสียง Ambient Pad นุ่มๆ คลอเป็นพื้นหลังเหมือนเพลงหนังรัก
+      function playWarmPad(freqs) {
+        if (!audioCtx || !soundEnabled) return;
+        const now = audioCtx.currentTime;
+        const padFilter = audioCtx.createBiquadFilter();
+        padFilter.type = "lowpass";
+        padFilter.frequency.value = 520;
+        padFilter.connect(window._audioOut.dry);
+
+        freqs.slice(0, 3).forEach((f) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f * 0.5, now);
+
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(0.045, now + 1.4);
+          g.gain.linearRampToValueAtTime(0.035, now + 3.4);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 5.2);
+
+          osc.connect(g);
+          g.connect(padFilter);
+          osc.start(now);
+          osc.stop(now + 5.3);
+        });
+      }
+
+      function startMelody() {
+        if (melodyTimer) clearTimeout(melodyTimer);
+        melodyStep = 0;
+        const tick = () => {
+          if (!started) return;
+          const chordIdx = Math.floor(melodyStep / 8) % CHORDS.length;
+          const chord = CHORDS[chordIdx];
+          if (melodyStep % 8 === 0) {
+            playWarmPad(chord);
+          }
+          const freq = chord[ARPEGGIO[melodyStep % 8]];
+          playChime(freq, 0.11, 3.1);
+          melodyStep++;
+          melodyTimer = setTimeout(tick, 600);
+        };
+        tick();
+      }
+
+      // ==========================================
+      // 3. เตรียม Canvas & Pre-rendered Sprites (60fps)
+      // ==========================================
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      // พาเลตต์สีอินเลิฟ: แดงทับทิม, โรสพริ้ง, ซากุระ, โรสโกลด์, ทองอุ่น, ขาวเพชร
+      const SPRITE_SIZE = 64;
+      const PALETTE = [
+        [255, 42, 108],  // 0: Ruby Crimson
+        [255, 92, 158],  // 1: Hot Romantic Rose
+        [255, 158, 205], // 2: Sakura Pink
+        [255, 196, 168], // 3: Champagne Rose-Gold
+        [255, 224, 140], // 4: Warm Star Gold
+        [255, 246, 250]  // 5: Diamond White
+      ];
+
+      const spriteCanvas = document.createElement("canvas");
+      spriteCanvas.width = SPRITE_SIZE * PALETTE.length;
+      spriteCanvas.height = SPRITE_SIZE;
+      const sCtx = spriteCanvas.getContext("2d");
+
+      PALETTE.forEach(([r, g, b], idx) => {
+        const cx = idx * SPRITE_SIZE + SPRITE_SIZE / 2;
+        const cy = SPRITE_SIZE / 2;
+        const grad = sCtx.createRadialGradient(cx, cy, 0, cx, cy, SPRITE_SIZE / 2);
+        grad.addColorStop(0.0, "rgba(255, 255, 255, 1)");
+        grad.addColorStop(0.16, `rgba(${r}, ${g}, ${b}, 0.95)`);
+        grad.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, 0.34)`);
+        grad.addColorStop(1.0, `rgba(${r}, ${g}, ${b}, 0)`);
+        sCtx.fillStyle = grad;
+        sCtx.fillRect(idx * SPRITE_SIZE, 0, SPRITE_SIZE, SPRITE_SIZE);
+      });
+
+      // Sprite หัวใจจิ๋วเรืองแสง (สำหรับ Trail ตามนิ้ว & โปรยปราย)
+      const miniHeartCanvas = document.createElement("canvas");
+      miniHeartCanvas.width = 48;
+      miniHeartCanvas.height = 48;
+      const mhCtx = miniHeartCanvas.getContext("2d");
+      (function buildMiniHeart() {
+        mhCtx.translate(24, 26);
+        const s = 26;
+        mhCtx.beginPath();
+        mhCtx.moveTo(0, s * 0.34);
+        mhCtx.bezierCurveTo(-s * 0.08, s * 0.24, -s * 0.52, s * 0.02, -s * 0.52, -s * 0.24);
+        mhCtx.bezierCurveTo(-s * 0.52, -s * 0.44, -s * 0.32, -s * 0.54, -s * 0.16, -s * 0.50);
+        mhCtx.bezierCurveTo(-s * 0.06, -s * 0.47, 0, -s * 0.38, 0, -s * 0.33);
+        mhCtx.bezierCurveTo(0, -s * 0.38, s * 0.06, -s * 0.47, s * 0.16, -s * 0.50);
+        mhCtx.bezierCurveTo(s * 0.32, -s * 0.54, s * 0.52, -s * 0.44, s * 0.52, -s * 0.24);
+        mhCtx.bezierCurveTo(s * 0.52, s * 0.02, s * 0.08, s * 0.24, 0, s * 0.34);
+        mhCtx.closePath();
+        mhCtx.shadowColor = "rgba(255, 110, 175, 0.9)";
+        mhCtx.shadowBlur = 8;
+        const g = mhCtx.createLinearGradient(-10, -10, 10, 10);
+        g.addColorStop(0, "#fff2f8");
+        g.addColorStop(0.5, "#ff7eb8");
+        g.addColorStop(1, "#ff2e84");
+        mhCtx.fillStyle = g;
+        mhCtx.fill();
+      })();
+
+      // Sprite กลีบกุหลาบเรืองแสง
+      const petalCanvas = document.createElement("canvas");
+      petalCanvas.width = 40;
+      petalCanvas.height = 40;
+      const pCtx = petalCanvas.getContext("2d");
+      (function buildPetalSprite() {
+        pCtx.translate(20, 20);
+        pCtx.shadowColor = "rgba(255, 80, 150, 0.7)";
+        pCtx.shadowBlur = 6;
+        const g = pCtx.createLinearGradient(-8, -12, 8, 12);
+        g.addColorStop(0, "#ffc2df");
+        g.addColorStop(0.6, "#ff4d94");
+        g.addColorStop(1, "#b81458");
+        pCtx.fillStyle = g;
+        pCtx.beginPath();
+        pCtx.moveTo(0, -12);
+        pCtx.bezierCurveTo(10, -8, 11, 6, 0, 12);
+        pCtx.bezierCurveTo(-11, 6, -10, -8, 0, -12);
+        pCtx.fill();
+      })();
+
+      function clamp(x, min, max) { return x < min ? min : x > max ? max : x; }
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function smoothstep(e0, e1, x) {
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+
+      // ==========================================
+      // 4. สร้างอนุภาค 3 รูปทรง (Galaxy / Heart / Infinity)
+      // ==========================================
+      const CORE_COUNT = 2250;
+      const RING_COUNT = 550;
+      const TOTAL_STARS = CORE_COUNT + RING_COUNT;
+
+      const particles = [];
+      const bgBokeh = [];
+      const bgStars = [];
+      const floatingPetals = [];
+      const shootingStars = [];
+      const fireworks = [];
+      const touchTrail = [];
+      const pulseRings = [];
+
+      function sampleHeart3D(scale = 1.18) {
+        const t = Math.random() * Math.PI * 2;
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+        const s = Math.pow(Math.random(), 0.30);
+        const nx = (hx / 16) * s;
+        const ny = ((hy + 2.2) / 16) * s;
+        const signZ = Math.random() < 0.5 ? 1 : -1;
+        const nz = signZ * 0.45 * Math.pow(Math.max(0, 1 - s * s), 0.55) * (0.65 + 0.35 * Math.random());
+        return { x: nx * scale, y: ny * scale, z: nz * scale, shell: s };
+      }
+
+      function sampleInfinity3D(idx, total) {
+        // 450 จุดตรงกลางเป็นหัวใจจิ๋ว ส่วนที่เหลือเป็นห่วง Infinity รักนิรันดร์
+        if (idx < 450) {
+          const h = sampleHeart3D(0.45);
+          return { x: h.x, y: h.y, z: h.z };
+        }
+        const t = Math.random() * Math.PI * 2;
+        const denom = 1 + Math.sin(t) * Math.sin(t);
+        const cx = (1.65 * Math.cos(t)) / denom;
+        const cy = (1.65 * Math.sin(t) * Math.cos(t)) / denom;
+        const cz = 0.28 * Math.sin(t);
+
+        const tubeAng = Math.random() * Math.PI * 2;
+        const tubeR = Math.pow(Math.random(), 0.5) * 0.16;
+        return {
+          x: cx + Math.cos(tubeAng) * tubeR * 0.5,
+          y: cy + Math.sin(tubeAng) * tubeR,
+          z: cz + Math.cos(tubeAng) * tubeR
+        };
+      }
+
+      for (let i = 0; i < TOTAL_STARS; i++) {
+        const isCore = i < CORE_COUNT;
+
+        // 1) กาแล็กซี (Galaxy)
+        const arm = i % 3;
+        const radius = 0.2 + Math.pow(Math.random(), 0.72) * 2.65;
+        const spin = radius * 2.35 + (arm * Math.PI * 2) / 3 + (Math.random() - 0.5) * 0.6;
+        const gx = Math.cos(spin) * radius;
+        const gz = Math.sin(spin) * radius;
+        const gy = (Math.random() - 0.5) * 0.26 * Math.exp(-radius * 0.42);
+
+        // 2) หัวใจ 3 มิติ + วงแหวนโรสโกลด์
+        let hx, hy, hz, ix, iy, iz, colorIdx, size, shell = 1;
+        if (isCore) {
+          const h = sampleHeart3D(1.20);
+          hx = h.x; hy = h.y; hz = h.z; shell = h.shell;
+
+          const inf = sampleInfinity3D(i, CORE_COUNT);
+          ix = inf.x; iy = inf.y; iz = inf.z;
+
+          const rc = Math.random();
+          colorIdx = rc < 0.34 ? 0 : rc < 0.62 ? 1 : rc < 0.80 ? 2 : rc < 0.92 ? 3 : 5;
+          size = 0.68 + Math.random() * 0.95;
+        } else {
+          const ringGroup = i % 2;
+          const ang = Math.random() * Math.PI * 2;
+          const r = (ringGroup === 0 ? 1.58 : 1.96) + (Math.random() - 0.5) * 0.18;
+          const rx = Math.cos(ang) * r;
+          const rz = Math.sin(ang) * r;
+          const tilt = ringGroup === 0 ? 0.40 : -0.34;
+          hx = rx;
+          hy = rz * Math.sin(tilt) + (Math.random() - 0.5) * 0.05;
+          hz = rz * Math.cos(tilt);
+
+          // ในโหมด Infinity ให้วงแหวนกระจายตัวเป็นละอองดาวล้อมรอบสวยๆ
+          const ang2 = Math.random() * Math.PI * 2;
+          const r2 = 1.65 + Math.random() * 0.65;
+          ix = Math.cos(ang2) * r2;
+          iy = (Math.random() - 0.5) * 1.1;
+          iz = Math.sin(ang2) * r2 * 0.5;
+
+          colorIdx = Math.random() < 0.55 ? 3 : Math.random() < 0.85 ? 4 : 5;
+          size = 0.45 + Math.random() * 0.72;
+        }
+
+        particles.push({
+          isCore,
+          gx, gy, gz,
+          hx, hy, hz,
+          ix, iy, iz,
+          x: gx, y: gy, z: gz,
+          shell,
+          colorIdx,
+          size,
+          twinklePhase: Math.random() * Math.PI * 2,
+          twinkleSpeed: 1.5 + Math.random() * 2.5,
+          orbitSpeed: isCore ? 0 : (i % 2 === 0 ? 0.28 : -0.22)
+        });
+      }
+
+      // โบเก้สีทอง-ชมพูละมุนด้านหลัง
+      for (let i = 0; i < 24; i++) {
+        bgBokeh.push({
+          x: Math.random(),
+          y: Math.random(),
+          vx: (Math.random() - 0.5) * 0.008,
+          vy: -0.005 - Math.random() * 0.008,
+          size: 40 + Math.random() * 95,
+          alpha: 0.035 + Math.random() * 0.055,
+          colorIdx: i % 3 === 0 ? 3 : i % 3 === 1 ? 1 : 4,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      // ดวงดาวระยิบระยับพื้นหลัง
+      for (let i = 0; i < 150; i++) {
+        bgStars.push({
+          x: Math.random(),
+          y: Math.random(),
+          size: 0.4 + Math.random() * 1.0,
+          phase: Math.random() * Math.PI * 2,
+          colorIdx: Math.random() < 0.5 ? 5 : Math.random() < 0.8 ? 4 : 2
+        });
+      }
+
+      // กลีบกุหลาบเรืองแสงโปรยปราย
+      for (let i = 0; i < 26; i++) {
+        floatingPetals.push({
+          x: Math.random(),
+          y: Math.random(),
+          vy: 0.035 + Math.random() * 0.045,
+          vx: (Math.random() - 0.5) * 0.025,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 1.8,
+          swayPhase: Math.random() * Math.PI * 2,
+          scale: 0.42 + Math.random() * 0.58,
+          alpha: 0.25 + Math.random() * 0.45
+        });
+      }
+
+      // ==========================================
+      // 5. ดาวตก & พลุรูปหัวใจ (Heart Fireworks)
+      // ==========================================
+      function spawnShootingStar() {
+        const fromLeft = Math.random() < 0.55;
+        shootingStars.push({
+          x: fromLeft ? Math.random() * 0.5 * W : (0.5 + Math.random() * 0.5) * W,
+          y: Math.random() * 0.32 * H,
+          vx: (fromLeft ? 1 : -1) * (420 + Math.random() * 260),
+          vy: 180 + Math.random() * 140,
+          life: 0,
+          maxLife: 0.75 + Math.random() * 0.35
+        });
+      }
+
+      function explodeHeartFirework(cx, cy) {
+        const count = 68;
+        const colorBase = Math.random() < 0.5 ? 1 : Math.random() < 0.8 ? 0 : 3;
+        const burst = {
+          particles: []
+        };
+        const scale = Math.min(W, H) * (0.0085 + Math.random() * 0.0035);
+
+        for (let i = 0; i < count; i++) {
+          const t = (i / count) * Math.PI * 2;
+          const hx = 16 * Math.pow(Math.sin(t), 3);
+          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+          const jitter = 0.92 + Math.random() * 0.16;
+
+          burst.particles.push({
+            x: cx,
+            y: cy,
+            vx: hx * scale * jitter * 1.4,
+            vy: hy * scale * jitter * 1.4,
+            life: 0,
+            maxLife: 1.35 + Math.random() * 0.45,
+            size: 16 + Math.random() * 14,
+            colorIdx: i % 4 === 0 ? 4 : i % 3 === 0 ? 5 : colorBase
+          });
+        }
+        fireworks.push(burst);
+        pulseRings.push({ x: cx, y: cy, r: 6, maxR: 130, alpha: 0.75, color: "rgba(255, 195, 170, 0.85)" });
+
+        if (audioCtx && soundEnabled) {
+          const notes = [523.25, 659.25, 783.99, 880.0, 1046.5];
+          const n = notes[Math.floor(Math.random() * notes.length)];
+          playChime(n, 0.09, 2.2);
+          setTimeout(() => playChime(n * 1.25, 0.06, 1.9), 75);
+        }
+      }
+
+      function launchFireworkShow() {
+        const shots = 6;
+        for (let i = 0; i < shots; i++) {
+          setTimeout(() => {
+            const fx = W * (0.18 + Math.random() * 0.64);
+            const fy = H * (0.18 + Math.random() * 0.40);
+            explodeHeartFirework(fx, fy);
+          }, i * 320);
+        }
+      }
+
+      // ==========================================
+      // 6. ลำดับเรื่องราว + ปุ่มควบคุม + Touch
+      // ==========================================
+      let started = false;
+      let startTime = 0;
+      let lastTime = performance.now();
+      let yaw = 0;
+      let pitch = 0.12;
+      let velYaw = 0;
+      let velPitch = 0;
+
+      // รูปทรงปัจจุบัน: 0 = Galaxy, 1 = Heart, 2 = Infinity
+      let targetShape = 1;
+      let shapeModeIndex = 1; // 1 = Heart, 2 = Infinity, 0 = Galaxy
+      const SHAPE_LABELS = ["🌌 ทรง: กาแล็กซี", "💞 ทรง: หัวใจ", "♾️ ทรง: อินฟินิตี้"];
+
+      let isDragging = false;
+      let dragMoved = 0;
+      let pointerDownX = 0;
+      let pointerDownY = 0;
+      let lastStepShown = -1;
+      let nextShootingStar = 2.0;
+      let lastBeatTriggered = -1;
+
+      function getStorySteps() {
+        return [
+          { t: 0.4, line: "ท่ามกลางดวงดาวและแสงสีทองนับล้าน...", sub: "" },
+          { t: 4.0, line: "ทุกโชคชะตาได้หมุนพาให้หัวใจเราโคจรมาเจอกัน", sub: "" },
+          { t: 8.2, line: `และทุกจังหวะที่หัวใจดวงนี้เต้น... มีไว้เพื่อ ${partnerName}`, sub: "แตะตรงไหนก็ได้เพื่อจุดพลุหัวใจ หรือลากหมุนดูรอบๆ สิ 🎆" },
+          { t: 14.5, line: finalMessage, sub: `— จากคนที่มี ${partnerName} เป็นทั้งจักรวาล —` }
+        ];
+      }
+
+      function showStory(idx, steps) {
+        if (idx === lastStepShown) return;
+        lastStepShown = idx;
+        storyLineEl.classList.remove("show");
+        storySubEl.classList.remove("show");
+        setTimeout(() => {
+          storyLineEl.textContent = steps[idx].line;
+          storySubEl.textContent = steps[idx].sub;
+          storyLineEl.classList.add("show");
+          if (steps[idx].sub) storySubEl.classList.add("show");
+        }, 420);
+      }
+
+      function beginExperience() {
+        if (started) return;
+        started = true;
+        startTime = performance.now();
+        lastStepShown = -1;
+        introOverlay.classList.add("hide");
+        controlsEl.classList.add("active");
+        initAudio();
+        startMelody();
+        setTimeout(spawnShootingStar, 1400);
+      }
+
+      introOverlay.addEventListener("pointerdown", beginExperience);
+
+      function spawnTouchTrail(sx, sy) {
+        for (let i = 0; i < 2; i++) {
+          touchTrail.push({
+            x: sx + (Math.random() - 0.5) * 12,
+            y: sy + (Math.random() - 0.5) * 12,
+            vx: (Math.random() - 0.5) * 45,
+            vy: -25 - Math.random() * 40,
+            life: 0,
+            maxLife: 0.75 + Math.random() * 0.45,
+            size: 14 + Math.random() * 14,
+            isHeart: Math.random() < 0.45,
+            colorIdx: Math.random() < 0.5 ? 2 : 3
+          });
+        }
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (!started) return;
+        isDragging = true;
+        dragMoved = 0;
+        pointerDownX = e.clientX;
+        pointerDownY = e.clientY;
+        velYaw = 0;
+        velPitch = 0;
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!started || !isDragging) return;
+        const dx = e.clientX - pointerDownX;
+        const dy = e.clientY - pointerDownY;
+        dragMoved += Math.hypot(dx, dy);
+        pointerDownX = e.clientX;
+        pointerDownY = e.clientY;
+        velYaw = dx * 0.006;
+        velPitch = dy * 0.0045;
+        yaw += velYaw;
+        pitch = clamp(pitch + velPitch, -0.75, 0.85);
+        spawnTouchTrail(e.clientX, e.clientY);
+      });
+
+      function onPointerUp(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        // ถ้าเป็นการแตะสั้นๆ (ไม่ได้ลากหมุน) ให้จุดพลุหัวใจตรงจุดที่แตะ!
+        if (started && dragMoved < 12) {
+          explodeHeartFirework(e.clientX, e.clientY);
+        }
+      }
+      window.addEventListener("pointerup", onPointerUp);
+      window.addEventListener("pointercancel", () => { isDragging = false; });
+
+      // ==========================================
+      // 7. Render Loop 60fps
+      // ==========================================
+      function render(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        const elapsed = started ? (now - startTime) / 1000 : 0;
+
+        if (started) {
+          const steps = getStorySteps();
+          let activeIdx = -1;
+          for (let i = 0; i < steps.length; i++) {
+            if (elapsed >= steps[i].t) activeIdx = i;
+          }
+          if (activeIdx >= 0) showStory(activeIdx, steps);
+
+          nextShootingStar -= dt;
+          if (nextShootingStar <= 0) {
+            spawnShootingStar();
+            nextShootingStar = 2.4 + Math.random() * 3.2;
+          }
+        }
+
+        if (!isDragging) {
+          yaw += velYaw + dt * (started ? 0.25 : 0.08);
+          pitch = clamp(pitch + velPitch, -0.75, 0.85);
+          velYaw *= 0.93;
+          velPitch *= 0.93;
+        }
+
+        // Morph อัตโนมัติในช่วง 0..8 วินาทีแรก จากนั้นตามโหมดที่เลือก
+        const autoMorph = started ? smoothstep(3.6, 7.8, elapsed) : 0;
+
+        // จังหวะหัวใจเต้น (Lub-Dub)
+        let beat = 0;
+        if (autoMorph > 0.35 && shapeModeIndex !== 0) {
+          const cycle = elapsed % 1.25;
+          const beatNum = Math.floor(elapsed / 1.25);
+          const p = cycle / 1.25;
+          const lub = Math.exp(-Math.pow((p - 0.12) / 0.055, 2));
+          const dub = 0.68 * Math.exp(-Math.pow((p - 0.26) / 0.06, 2));
+          beat = (lub + dub) * autoMorph;
+
+          if (p > 0.10 && p < 0.16 && beatNum !== lastBeatTriggered) {
+            lastBeatTriggered = beatNum;
+            pulseRings.push({
+              x: W * 0.5,
+              y: H * 0.44,
+              r: Math.min(W, H) * 0.12,
+              maxR: Math.min(W, H) * 0.44,
+              alpha: 0.38,
+              color: "rgba(255, 130, 185, 0.65)"
+            });
+          }
+        }
+
+        // เคลียร์พื้นหลัง
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalCompositeOperation = "source-over";
+        ctx.fillStyle = "#0a0106";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.globalCompositeOperation = "lighter";
+
+        // 1. วาดโบเก้สีทอง-ชมพูละมุน
+        for (let i = 0; i < bgBokeh.length; i++) {
+          const b = bgBokeh[i];
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          if (b.y < -0.15) b.y = 1.15;
+          if (b.x < -0.15) b.x = 1.15;
+          if (b.x > 1.15) b.x = -0.15;
+
+          const shimmer = 0.75 + 0.25 * Math.sin(now * 0.0012 + b.phase);
+          ctx.globalAlpha = b.alpha * shimmer;
+          ctx.drawImage(
+            spriteCanvas,
+            b.colorIdx * SPRITE_SIZE, 0, SPRITE_SIZE, SPRITE_SIZE,
+            b.x * W - b.size * 0.5, b.y * H - b.size * 0.5, b.size, b.size
+          );
+        }
+
+        // 2. วาดดาวพื้นหลัง
+        for (let i = 0; i < bgStars.length; i++) {
+          const s = bgStars[i];
+          const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(now * 0.0022 + s.phase));
+          const sz = s.size * 10;
+          ctx.globalAlpha = tw * 0.55;
+          ctx.drawImage(
+            spriteCanvas,
+            s.colorIdx * SPRITE_SIZE, 0, SPRITE_SIZE, SPRITE_SIZE,
+            s.x * W - sz * 0.5, s.y * H - sz * 0.5, sz, sz
+          );
+        }
+
+        // 3. วาดกลีบกุหลาบเรืองแสงโปรยปราย
+        if (started) {
+          for (let i = 0; i < floatingPetals.length; i++) {
+            const fp = floatingPetals[i];
+            fp.y += fp.vy * dt;
+            fp.x += (fp.vx + Math.sin(elapsed * 1.4 + fp.swayPhase) * 0.018) * dt;
+            fp.rot += fp.vRot * dt;
+            if (fp.y > 1.08) {
+              fp.y = -0.08;
+              fp.x = Math.random();
+            }
+            ctx.save();
+            ctx.globalAlpha = fp.alpha;
+            ctx.translate(fp.x * W, fp.y * H);
+            ctx.rotate(fp.rot);
+            const ps = 24 * fp.scale;
+            ctx.drawImage(petalCanvas, -ps * 0.5, -ps * 0.5, ps, ps);
+            ctx.restore();
+          }
+        }
+
+        // 4. วาดโมเดล 3 มิติ (กาแล็กซี / หัวใจ / อินฟินิตี้)
+        const fov = Math.min(W, H) * 1.18;
+        const camDist = 4.45;
+        const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+        const cosX = Math.cos(pitch), sinX = Math.sin(pitch);
+
+        const galSpin = elapsed * 0.28;
+        const cg = Math.cos(galSpin), sg = Math.sin(galSpin);
+        const galTilt = 0.56;
+        const cosG = Math.cos(galTilt), sinG = Math.sin(galTilt);
+
+        for (let i = 0; i < TOTAL_STARS; i++) {
+          const p = particles[i];
+
+          // คำนวณตำแหน่งเป้าหมายของแต่ละโหมด
+          const gx0 = p.gx * cg - p.gz * sg;
+          const gz0 = p.gx * sg + p.gz * cg;
+          const gy1 = p.gy * cosG - gz0 * sinG;
+          const gz1 = p.gy * sinG + gz0 * cosG;
+
+          let tx = gx0, ty = gy1, tz = gz1;
+          if (shapeModeIndex === 1) {
+            tx = p.hx; ty = p.hy; tz = p.hz;
+          } else if (shapeModeIndex === 2) {
+            tx = p.ix; ty = p.iy; tz = p.iz;
+          }
+
+          if (!p.isCore && shapeModeIndex !== 0) {
+            const rAng = elapsed * p.orbitSpeed;
+            const cr = Math.cos(rAng), sr = Math.sin(rAng);
+            const nx = tx * cr - tz * sr;
+            const nz = tx * sr + tz * cr;
+            tx = nx; tz = nz;
+          }
+
+          const destX = lerp(gx0, tx, autoMorph);
+          const destY = lerp(gy1, ty, autoMorph);
+          const destZ = lerp(gz1, tz, autoMorph);
+
+          // ค่อยๆ ไล่ตามตำแหน่งเป้าหมายอย่างนุ่มนวลเวลาเปลี่ยนทรง
+          const follow = 1 - Math.exp(-dt * 4.2);
+          p.x = lerp(p.x, destX, follow);
+          p.y = lerp(p.y, destY, follow);
+          p.z = lerp(p.z, destZ, follow);
+
+          const pulseScale = (p.isCore && shapeModeIndex !== 0) ? (1 + beat * (0.095 + 0.03 * p.shell)) : 1;
+          const wx = p.x * pulseScale;
+          const wy = p.y * pulseScale;
+          const wz = p.z * pulseScale;
+
+          const x1 = wx * cosY - wz * sinY;
+          const z1 = wx * sinY + wz * cosY;
+          const y2 = wy * cosX - z1 * sinX;
+          const z2 = wy * sinX + z1 * cosX;
+
+          const dist = camDist - z2;
+          if (dist < 0.6) continue;
+          const sc = fov / dist;
+          const sx = W * 0.5 + x1 * sc;
+          const sy = H * 0.44 - y2 * sc;
+
+          const twinkle = 0.65 + 0.35 * Math.sin(now * 0.0028 * p.twinkleSpeed + p.twinklePhase);
+          const beatGlow = p.isCore ? beat * 0.28 : 0;
+          const depthAlpha = clamp((z2 + 2.3) / 3.9, 0.26, 1.0);
+          ctx.globalAlpha = clamp((0.58 + beatGlow) * twinkle * depthAlpha, 0.08, 1.0);
+
+          const drawSize = p.size * (sc / 160) * (1 + beat * 0.15) * 18;
+          ctx.drawImage(
+            spriteCanvas,
+            p.colorIdx * SPRITE_SIZE, 0, SPRITE_SIZE, SPRITE_SIZE,
+            sx - drawSize * 0.5, sy - drawSize * 0.5, drawSize, drawSize
+          );
+        }
+
+        // แสงออร่าหัวใจเต้นตรงกลาง
+        if (autoMorph > 0.4 && beat > 0.04) {
+          ctx.globalAlpha = beat * 0.22;
+          const haloSize = Math.min(W, H) * (0.48 + beat * 0.16);
+          ctx.drawImage(
+            spriteCanvas,
+            0, 0, SPRITE_SIZE, SPRITE_SIZE,
+            W * 0.5 - haloSize * 0.5, H * 0.44 - haloSize * 0.5, haloSize, haloSize
+          );
+        }
+
+        // 5. วาดดาวตก
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const st = shootingStars[i];
+          st.life += dt;
+          if (st.life >= st.maxLife) {
+            shootingStars.splice(i, 1);
+            continue;
+          }
+          st.x += st.vx * dt;
+          st.y += st.vy * dt;
+          const alpha = Math.sin((st.life / st.maxLife) * Math.PI);
+          ctx.globalAlpha = alpha * 0.9;
+          ctx.strokeStyle = "rgba(255, 224, 196, 0.95)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(st.x, st.y);
+          ctx.lineTo(st.x - st.vx * 0.09, st.y - st.vy * 0.09);
+          ctx.stroke();
+
+          ctx.drawImage(spriteCanvas, 4 * SPRITE_SIZE, 0, SPRITE_SIZE, SPRITE_SIZE, st.x - 10, st.y - 10, 20, 20);
+        }
+
+        // 6. วาดพลุหัวใจ
+        for (let b = fireworks.length - 1; b >= 0; b--) {
+          const burst = fireworks[b];
+          let alive = 0;
+          for (let i = 0; i < burst.particles.length; i++) {
+            const fp = burst.particles[i];
+            fp.life += dt;
+            if (fp.life >= fp.maxLife) continue;
+            alive++;
+            fp.x += fp.vx * dt;
+            fp.y += fp.vy * dt;
+            fp.vx *= 0.955;
+            fp.vy = fp.vy * 0.955 + 32 * dt; // แรงโน้มถ่วงอ่อนๆ
+
+            const prog = fp.life / fp.maxLife;
+            const alpha = (1 - prog) * (0.65 + 0.35 * Math.sin(fp.life * 28));
+            ctx.globalAlpha = alpha;
+            const sz = fp.size * (1 - prog * 0.35);
+            ctx.drawImage(
+              spriteCanvas,
+              fp.colorIdx * SPRITE_SIZE, 0, SPRITE_SIZE, SPRITE_SIZE,
+              fp.x - sz * 0.5, fp.y - sz * 0.5, sz, sz
+            );
+          }
+          if (alive === 0) fireworks.splice(b, 1);
+        }
+
+        // 7. คลื่นวงแหวน (Pulse & Tap Rings)
+        for (let i = pulseRings.length - 1; i >= 0; i--) {
+          const pr = pulseRings[i];
+          pr.r += (pr.maxR - pr.r) * dt * 3.8 + 30 * dt;
+          pr.alpha -= dt * 0.72;
+          if (pr.alpha <= 0) {
+            pulseRings.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = pr.alpha;
+          ctx.strokeStyle = pr.color;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // 8. ละอองหัวใจจิ๋วตามนิ้วลาก
+        for (let i = touchTrail.length - 1; i >= 0; i--) {
+          const tp = touchTrail[i];
+          tp.life += dt;
+          if (tp.life >= tp.maxLife) {
+            touchTrail.splice(i, 1);
+            continue;
+          }
+          tp.x += tp.vx * dt;
+          tp.y += tp.vy * dt;
+          const alpha = Math.sin((tp.life / tp.maxLife) * Math.PI);
+          ctx.globalAlpha = alpha * 0.9;
+          if (tp.isHeart) {
+            ctx.drawImage(miniHeartCanvas, tp.x - tp.size * 0.5, tp.y - tp.size * 0.5, tp.size, tp.size);
+          } else {
+            ctx.drawImage(
+              spriteCanvas,
+              tp.colorIdx * SPRITE_SIZE, 0, SPRITE_SIZE, SPRITE_SIZE,
+              tp.x - tp.size * 0.5, tp.y - tp.size * 0.5, tp.size, tp.size
+            );
+          }
+        }
+
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(render);
+      }
+
+      requestAnimationFrame(render);
+
+      // ==========================================
+      // 8. ปุ่มควบคุม & Modal แก้ไขข้อความ
+      // ==========================================
+      document.getElementById("fireworkBtn").addEventListener("click", launchFireworkShow);
+
+      morphBtn.addEventListener("click", () => {
+        // วนสลับ: หัวใจ (1) -> อินฟินิตี้ (2) -> กาแล็กซี (0)
+        shapeModeIndex = shapeModeIndex === 1 ? 2 : shapeModeIndex === 2 ? 0 : 1;
+        morphBtn.textContent = SHAPE_LABELS[shapeModeIndex];
+        if (audioCtx && soundEnabled) {
+          playChime(shapeModeIndex === 2 ? 783.99 : shapeModeIndex === 1 ? 659.25 : 523.25, 0.1, 2.2);
+        }
+      });
+
+      soundBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        if (masterGain) {
+          masterGain.gain.setTargetAtTime(soundEnabled ? 0.6 : 0, audioCtx.currentTime, 0.08);
+        }
+        soundBtn.textContent = soundEnabled ? "🔊 เสียง" : "🔇 ปิดเสียง";
+      });
+
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const inputTo = document.getElementById("inputTo");
+      const inputMsg = document.getElementById("inputMsg");
+
+      document.getElementById("customBtn").addEventListener("click", () => {
+        inputTo.value = partnerName;
+        inputMsg.value = finalMessage;
+        modalBackdrop.classList.add("open");
+      });
+
+      document.getElementById("closeModalBtn").addEventListener("click", () => {
+        modalBackdrop.classList.remove("open");
+      });
+
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) modalBackdrop.classList.remove("open");
+      });
+
+      function showToast(txt) {
+        toastEl.textContent = txt;
+        toastEl.classList.add("show");
+        setTimeout(() => toastEl.classList.remove("show"), 2200);
+      }
+
+      document.getElementById("applyBtn").addEventListener("click", () => {
+        partnerName = inputTo.value.trim() || DEFAULT_TO;
+        finalMessage = inputMsg.value.trim() || DEFAULT_MSG;
+        updateNames();
+        lastStepShown = -1;
+        modalBackdrop.classList.remove("open");
+        showToast("บันทึกข้อความแล้ว!");
+      });
+
+      document.getElementById("copyLinkBtn").addEventListener("click", async () => {
+        const t = inputTo.value.trim() || DEFAULT_TO;
+        const m = inputMsg.value.trim() || DEFAULT_MSG;
+        const url = new URL(window.location.href);
+        url.searchParams.set("to", t);
+        url.searchParams.set("msg", m);
+        try {
+          await navigator.clipboard.writeText(url.toString());
+          showToast("คัดลอกลิงก์พร้อมข้อความแล้ว!");
+        } catch {
+          showToast("ไม่สามารถคัดลอกอัตโนมัติได้");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
